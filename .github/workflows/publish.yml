@@ -260,5 +260,5 @@ jobs:
           # mod ID(種類){プラットフォーム:スラッグ}。スラッグを書かなければ mod ID がそのまま使われる
           dependencies: |
             ae2(required){curseforge:applied-energistics-2}
-            tacz(required){modrinth:tacz-1.21.1}{curseforge:tacz-1-21-1}
+            tacz(required){modrinth:timeless-and-classics-zero}{curseforge:timeless-and-classics-zero}
             curios-for-ammo-box(optional)
