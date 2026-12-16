@@ -33,6 +33,22 @@ public class AE2LinkHelper {
 	 * @param mode  extraction mode
 	 */
 	public static ActionResult extractionAmmo(Level level, BlockPos pos, ItemStack ammoBox, ItemStack ammo, int count, Actionable mode) {
+		return transferAmmo(level, pos, ammoBox, ammo, count, mode, false);
+	}
+
+	/**
+	 * Insert ammo into the linked network.
+	 * The returned count is the number of rounds actually inserted.
+	 *
+	 * @param pos   ammo box coordinates
+	 * @param count number of rounds to insert
+	 * @param mode  insertion mode
+	 */
+	public static ActionResult insertAmmo(Level level, BlockPos pos, ItemStack ammoBox, ItemStack ammo, int count, Actionable mode) {
+		return transferAmmo(level, pos, ammoBox, ammo, count, mode, true);
+	}
+
+	private static ActionResult transferAmmo(Level level, BlockPos pos, ItemStack ammoBox, ItemStack ammo, int count, Actionable mode, boolean insert) {
 		//Get coordinates
 		GlobalPos linkPos = AE2LinkHelper.getLinkedPosition(ammoBox);
 		if (linkPos == null) return new ActionResult(ActionResult.Status.DEVICE_NOT_LINKED, 0);
@@ -52,12 +68,14 @@ public class AE2LinkHelper {
 		//Get ammo data
 		IActionSource source = new BaseActionSource();
 		AEKey key = AEItemKey.of(ammo);
-		if (key == null) return new ActionResult(ActionResult.Status.SUCCESS, 0);
+		if (key == null || count <= 0) return new ActionResult(ActionResult.Status.SUCCESS, 0);
 
 		//Get ammo amount
-		int ammoCount = (int) StorageHelper.poweredExtraction(grid.getEnergyService(), grid.getStorageService().getInventory(), key, count, source, mode);
+		long amount = insert
+				? StorageHelper.poweredInsert(grid.getEnergyService(), grid.getStorageService().getInventory(), key, count, source, mode)
+				: StorageHelper.poweredExtraction(grid.getEnergyService(), grid.getStorageService().getInventory(), key, count, source, mode);
 		//Make sure ammo amount is not negative
-		ammoCount = Math.max(0, ammoCount);
+		int ammoCount = (int) Math.max(0, Math.min(amount, Integer.MAX_VALUE));
 
 		return new ActionResult(ActionResult.Status.SUCCESS, ammoCount);
 	}
