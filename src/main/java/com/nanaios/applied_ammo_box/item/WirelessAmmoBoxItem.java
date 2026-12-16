@@ -20,11 +20,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -161,7 +163,11 @@ public class WirelessAmmoBoxItem extends AmmoBoxItem implements IDefaultAEItemPo
 	/// Get the current level
 	@Nullable
 	public Level getLevel(ItemStack stack) {
-		return ServerLifecycleHooks.getCurrentServer().getLevel(
+		// There is no server on the client side (when connected to a dedicated server)
+		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		if (server == null) return null;
+
+		return server.getLevel(
 				ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(stack.getOrDefault(AppliedAmmoBoxDataComponents.AMMO_BOX_LEVEL, "minecraft:overworld")))
 		);
 	}
@@ -175,19 +181,60 @@ public class WirelessAmmoBoxItem extends AmmoBoxItem implements IDefaultAEItemPo
 		//Calculate how many bullets to subtract
 		int oldCount = this.getAmmoCount(ammoBox);
 		int diff = oldCount - count;
-		if (diff <= 0) return;
+		if (diff == 0) return;
 
 		// Makes sure the box is connected to a network
 		BlockPos pos = getPos(ammoBox);
 		Level level = getLevel(ammoBox);
 		if (level == null || pos == null) return;
 
-		// Remove ammo from the connected network
 		ItemStack ammo = AmmoItemBuilder.create().setId(getAmmoId(ammoBox)).setCount(1).build();
+
+		// The ammo count went up: ammo is being returned to the box
+		// (e.g. unloading a gun in TACZ 1.2.0+, or filling the box from an Ammo Storage block)
+		if (diff < 0) {
+			returnAmmo(level, pos, ammoBox, ammo, -diff);
+			return;
+		}
+
+		// Remove ammo from the connected network
 		AE2LinkHelper.extractionAmmo(level, pos, ammoBox, ammo, diff, Actionable.MODULATE);
 
 		// Consume stored power
 		extractAEPower(ammoBox, AppliedAmmoBoxConfig.AMMO_BOX_PER_ROUND_POWER_USAGE.get() * diff, Actionable.MODULATE);
+
+		// Get and sets the ammo count in the box
+		updateAmmoCount(ammoBox);
+	}
+
+	/// Insert ammo returned to the box into the linked network
+	/// Ammo the network cannot accept is dropped at the box's position so that it is not lost
+	///
+	/// @param level   level the ammo box is in
+	/// @param pos     position of the ammo box
+	/// @param ammoBox the ammo box
+	/// @param ammo    the ammo item (count is ignored)
+	/// @param count   number of rounds returned
+	private void returnAmmo(Level level, BlockPos pos, ItemStack ammoBox, ItemStack ammo, int count) {
+		// Insert the ammo into the connected network
+		int inserted = AE2LinkHelper.insertAmmo(level, pos, ammoBox, ammo, count, Actionable.MODULATE).count();
+
+		// Consume stored power
+		if (inserted > 0) {
+			extractAEPower(ammoBox, AppliedAmmoBoxConfig.AMMO_BOX_PER_ROUND_POWER_USAGE.get() * inserted, Actionable.MODULATE);
+		}
+
+		// Drop whatever the network could not accept
+		int remaining = count - inserted;
+		int maxStackSize = Math.max(1, ammo.getMaxStackSize());
+		while (remaining > 0) {
+			int dropCount = Math.min(remaining, maxStackSize);
+			ItemStack drop = ammo.copyWithCount(dropCount);
+			ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
+			entity.setNoPickUpDelay();
+			level.addFreshEntity(entity);
+			remaining -= dropCount;
+		}
 
 		// Get and sets the ammo count in the box
 		updateAmmoCount(ammoBox);

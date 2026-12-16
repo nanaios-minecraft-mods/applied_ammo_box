@@ -1,13 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL="https://github.com/nanaios-modding/applied_ammo_box/issues"
+issueTrackerURL="https://github.com/nanaios-minecraft-mods/applied_ammo_box/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-displayURL="https://github.com/nanaios-modding/applied_ammo_box"
+displayURL="https://github.com/nanaios-minecraft-mods/applied_ammo_box"
 #logoFile="appliedtacz.png"
 authors = "${mod_authors}"
 credits= "${mod_credits}"

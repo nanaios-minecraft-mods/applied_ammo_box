@@ -94,7 +94,8 @@ repositories {
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
 
-    implementation "maven.modrinth:tacz-1.21.1:${tacz_version}"
+    // TaCZ (official) 1.2.0-hotfix2 https://modrinth.com/mod/timeless-and-classics-zero/version/ynVt8gti
+    implementation "maven.modrinth:SzzJttH8:${tacz_version}"
     implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
 
     // AE Infinity Booster changes the types of its internal fields between versions (crash: NoSuchFieldError),
