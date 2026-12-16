@@ -77,13 +77,21 @@ mixin {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    // 各リポジトリから取るグループを絞る。絞らないと、Forge の依存関係 (cpw.mods など) まで先にこれらへ問い合わせてしまい、
+    // どれか一つが 502 などを返しただけでビルドが失敗する
     maven {
         name = "Progwml6's maven"
         url = "https://dvs1.progwml6.com/files/maven/"
+        content {
+            includeGroup "mezz.jei"
+        }
     }
     maven {
         name = "Jared's maven"
         url = "https://maven.blamejared.com/"
+        content {
+            includeGroup "mezz.jei"
+        }
     }
 
     maven {
@@ -97,10 +105,16 @@ repositories {
     maven {
         name "Modmaven"
         url "https://modmaven.dev/"
+        content {
+            includeGroup "appeng"
+        }
     }
     maven {
         name = "Illusive Soulworks maven"
         url = "https://maven.theillusivec4.top/"
+        content {
+            includeGroup "top.theillusivec4.curios"
+        }
     }
 
     maven {
@@ -111,9 +125,31 @@ repositories {
         }
     }
 
-    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // ForgeConfigAPIPort
+    maven {
+        // Create, Ponder, Flywheel
+        url = "https://maven.createmod.net"
+        content {
+            includeGroup "com.simibubi.create"
+            includeGroup "net.createmod.ponder"
+            includeGroup "dev.engine-room.flywheel"
+        }
+    }
+    maven {
+        // Registrate
+        url = "https://maven.ithundxr.dev/mirror"
+        content {
+            includeGroup "com.tterrag.registrate"
+        }
+    }
+    maven {
+        // ForgeConfigAPIPort
+        url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
+        content {
+            includeGroupByRegex "fuzs\\..*"
+        }
+    }
+
+    mavenCentral()
 
     flatDir {
         dirs 'run/mods'
@@ -125,9 +161,9 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     //連携mod
-    // tacz 1.2.0-hotfix https://modrinth.com/mod/timeless-and-classics-zero/version/4yAbMXbz
-    implementation fg.deobf("maven.modrinth:SzzJttH8:4yAbMXbz")
-    implementation fg.deobf("appeng:appliedenergistics2-forge:15.4.8")
+    // tacz 1.2.0-hotfix2 https://modrinth.com/mod/timeless-and-classics-zero/version/AZ6eoM0j
+    implementation fg.deobf("maven.modrinth:SzzJttH8:AZ6eoM0j")
+    implementation fg.deobf("appeng:appliedenergistics2-forge:15.4.12")
     // AE Infinity Booster changes the types of its internal fields between versions (crash: NoSuchFieldError),
     // so do not compile against it; the integration only compares registry IDs.
     // 2.x (e.g. 9295403 = 2.1.0) cannot be used in this dev environment: its mixins target Minecraft by SRG name without a refmap.
@@ -140,7 +176,8 @@ dependencies {
     runtimeOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"))
     implementation(fg.deobf("com.tterrag.registrate:Registrate:${registrate_version}"))
 
-    runtimeOnly fg.deobf("curse.maven:curios-for-ammo-box-1339813:7529170")
+    // Curios for Ammo Box 1.2.2 https://modrinth.com/mod/curios-for-ammo-box/version/jrTiXU0f
+    runtimeOnly fg.deobf("maven.modrinth:kZAvLL7l:jrTiXU0f")
 
     //jei
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
