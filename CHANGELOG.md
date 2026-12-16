@@ -7,6 +7,11 @@
 1.20.1-1.2.3 までの履歴は Modrinth・CurseForge の各バージョンのページにあります。
 -->
 
+## Unreleased
+
+- Development environment updated to TaCZ 1.2.0-hotfix2 and AE2 15.4.12 (no changes were needed).
+
+
 ## 1.20.1-1.2.5
 
 - Fixed ammo disappearing when it is returned to a Wireless Ammo Box (unloading a gun in TACZ 1.2.0+, or filling the box from an Ammo Storage block). Returned ammo is now inserted into the linked ME network; anything the network cannot accept is dropped at the player's position.
