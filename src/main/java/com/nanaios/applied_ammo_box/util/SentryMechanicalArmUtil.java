@@ -19,6 +19,11 @@ public class SentryMechanicalArmUtil {
         for (ItemStack itemStack : attachedAmmoBoxes) {
             if (itemStack.isEmpty()) continue;
             if (!(itemStack.getItem() instanceof WirelessAmmoBoxItem wirelessAmmoBoxItem)) continue;
+
+            // エネルギーが無い場合は、プレイヤーが持っているときと同じく弾薬箱として使えないようにする
+            // (セントリーアームでは弾薬箱の inventoryTick が呼ばれないため、ここで毎 tick 確かめる)
+            if (wirelessAmmoBoxItem.clearAmmoDataIfOutOfPower(itemStack)) continue;
+
             if (!wirelessAmmoBoxItem.isWantUpdate(itemStack)) continue;
 
             // 設置されたタイムスタンプを更新する
