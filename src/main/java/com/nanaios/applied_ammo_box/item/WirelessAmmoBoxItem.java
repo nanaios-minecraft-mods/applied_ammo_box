@@ -68,13 +68,8 @@ public class WirelessAmmoBoxItem extends AmmoBoxItem implements IDefaultAEItemPo
     public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slotId, boolean isSelected) {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
 
-        // エネルギーが無い場合は弾薬のデータをリセットする
-        if(this.getAECurrentPower(stack) <= 0) {
-            // データのみをリセットする (オーバーライドした setAmmoCount を呼ぶと AE2 ネットワークから弾薬が抜き取られてしまう)
-            super.setAmmoCount(stack, 0);
-            setAmmoId(stack, DefaultAssets.EMPTY_AMMO_ID);
-            return;
-        }
+        // エネルギーが無い場合は弾薬箱として使えないようにする
+        if (clearAmmoDataIfOutOfPower(stack)) return;
 
         // サーバーサイドでのみ動作させる
         if (level.isClientSide()) return;
@@ -104,6 +99,19 @@ public class WirelessAmmoBoxItem extends AmmoBoxItem implements IDefaultAEItemPo
                         player.displayClientMessage(PlayerMessages.LinkedNetworkNotFound.text(), true);
             }
         }
+    }
+
+    /// エネルギーが無い場合は弾薬のデータをリセットし、弾薬箱として使えないようにする
+    /// リセットした場合はtrueを返す
+    ///
+    /// @param stack 弾薬箱のItemStack
+    public boolean clearAmmoDataIfOutOfPower(ItemStack stack) {
+        if (this.getAECurrentPower(stack) > 0) return false;
+
+        // データのみをリセットする (オーバーライドした setAmmoCount を呼ぶと AE2 ネットワークから弾薬が抜き取られてしまうので super を呼ぶ)
+        super.setAmmoCount(stack, 0);
+        setAmmoId(stack, DefaultAssets.EMPTY_AMMO_ID);
+        return true;
     }
 
     public void clearAmmoData(ItemStack stack) {
