@@ -7,10 +7,10 @@
 1.20.1-1.2.3 までの履歴は Modrinth・CurseForge の各バージョンのページにあります。
 -->
 
-## Unreleased
+## 1.20.1-1.2.6
 
-- Development environment updated to TaCZ 1.2.0-hotfix2 and AE2 15.4.12 (no changes were needed).
 - Fixed a Wireless Ammo Box attached to a Create: Sentry Mechanical Arm continuing to supply ammo from the ME network after its power ran out. It now stops, the same as when a player carries it.
+- Development environment updated to TaCZ 1.2.0-hotfix2 and AE2 15.4.12 (no changes were needed).
 
 
 ## 1.20.1-1.2.5
