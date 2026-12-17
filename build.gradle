@@ -27,6 +27,14 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
 
+// GameTest (runGameTestServer) 用のテスト。配布する jar には入らない
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
@@ -57,6 +65,13 @@ minecraft {
 
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id
+
+            // GameTest のテスト (src/gametest) もこの Mod の一部として読み込む
+            mods {
+                "${mod_id}" {
+                    source sourceSets.gametest
+                }
+            }
         }
 
         data {
